@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel reveal">
+  <h1>{{ title }}</h1>
+  {% if items %}
+  <div class="card-grid">
+    {% for item in items %}
+    <article class="card">
+      <h3>{{ item.name }}</h3>
+      <p class="hero-copy">{{ item.price }}</p>
+      <ul>
+        {% for feature in item.items %}
+        <li>{{ feature }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="hero-copy">This page is ready for your custom content.</p>
+  {% endif %}
+</section>
+{% endblock %}

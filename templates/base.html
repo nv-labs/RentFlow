@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ content.brand }} | {{ content.tagline }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="{{ url_for('home') }}">{{ content.brand }}</a>
+      <nav>
+        <a href="{{ url_for('how_it_works') }}">How it works</a>
+        <a href="{{ url_for('demo') }}">Demo</a>
+        <a href="{{ url_for('pricing') }}">Pricing</a>
+      </nav>
+      <div class="auth-links">
+        {% if session.get('tenant_user') %}
+        <a href="{{ url_for('tenant') }}">My tenant area</a>
+        <a class="btn ghost" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+        <a href="{{ url_for('tenant_auth', mode='login') }}">Login</a>
+        <a class="btn ghost" href="{{ url_for('tenant_auth', mode='signup') }}">Sign up</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <h4>{{ content.brand }}</h4>
+        <p>Reliability is proven. Better renting starts here.</p>
+      </div>
+      {% for group, links in content.footer_links.items() %}
+      <div>
+        <h5>{{ group }}</h5>
+        {% for label, route_name in links %}
+        <a href="{{ url_for(route_name) }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

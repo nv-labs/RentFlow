@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="onboarding-shell reveal">
+  <div class="onboarding-head">
+    <h1>Welcome to RentFlow</h1>
+    <p>Choose your profile to continue</p>
+  </div>
+
+  <form method="post" class="onboarding-form">
+    <input id="selected-profile-input" type="hidden" name="selected_profile" value="">
+
+    <button type="button" class="onboarding-option" data-profile="tenant" aria-pressed="false">
+      <span class="onboarding-icon">👥</span>
+      <span>
+        <strong>Tenant</strong>
+        <small>I am looking for a place or currently renting</small>
+      </span>
+    </button>
+
+    <button type="button" class="onboarding-option" data-profile="landlord" aria-pressed="false">
+      <span class="onboarding-icon">🏠</span>
+      <span>
+        <strong>Landlord</strong>
+        <small>I rent out one or more properties</small>
+      </span>
+    </button>
+
+    <button type="button" class="onboarding-option" data-profile="agency" aria-pressed="false">
+      <span class="onboarding-icon">🏢</span>
+      <span>
+        <strong>Agency</strong>
+        <small>I work as a real estate professional</small>
+      </span>
+    </button>
+
+    <button id="onboarding-continue" class="btn onboarding-continue" type="submit" disabled>
+      Continue
+    </button>
+  </form>
+</section>
+{% endblock %}

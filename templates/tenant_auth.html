@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-shell reveal">
+  <aside class="auth-side panel">
+    <p class="eyebrow">Tenant onboarding</p>
+    <h1>Start as a tenant</h1>
+    <p class="hero-copy">
+      Create your account to build a verified renter profile and apply with confidence.
+    </p>
+    <ul class="auth-points">
+      <li>Use Google for a fast start</li>
+      <li>Or sign up with your email and password</li>
+      <li>Access your dashboard in one click</li>
+    </ul>
+  </aside>
+
+  <section class="auth-card panel">
+    <div class="auth-mode-switch" role="tablist" aria-label="Choose sign up or login">
+      <button class="mode-btn {% if mode != 'login' %}active{% endif %}" type="button" data-mode="signup">Sign up</button>
+      <button class="mode-btn {% if mode == 'login' %}active{% endif %}" type="button" data-mode="login">Log in</button>
+    </div>
+
+    {% if error %}
+    <p class="form-error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      <input id="mode-input" type="hidden" name="mode" value="{{ 'login' if mode == 'login' else 'signup' }}">
+
+      <a class="btn google-btn" href="{{ url_for('auth_google') }}">
+        Continue with Google
+      </a>
+
+      <p class="divider"><span>or continue with email</span></p>
+
+      <label class="form-field" data-signup-only="true">
+        <span>Full name</span>
+        <input type="text" name="full_name" placeholder="Your full name">
+      </label>
+
+      <label class="form-field">
+        <span>Email</span>
+        <input type="email" name="email" placeholder="you@example.com" required>
+      </label>
+
+      <label class="form-field">
+        <span>Password</span>
+        <input type="password" name="password" placeholder="At least 8 characters" required>
+      </label>
+
+      <button class="btn primary" type="submit" name="provider" value="email">
+        <span data-submit-label>{{ 'Log in with email' if mode == 'login' else 'Create account' }}</span>
+      </button>
+    </form>
+
+    <p class="tiny-note">
+      Use your Google account for real OAuth login. Email registration also works during this runtime session.
+    </p>
+  </section>
+</section>
+{% endblock %}

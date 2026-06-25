@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tenant-dash reveal">
+  <article class="tenant-step-header panel">
+    <p class="step-kicker">Step {{ dashboard.current_step }} of {{ dashboard.steps_total }}</p>
+    <h1>Calculate your {{ dashboard.score_name }}</h1>
+    <p>Your bank score is your strongest proof. It takes around 2 minutes to generate.</p>
+  </article>
+
+  <section class="tenant-profile-row">
+    <h2>My tenant profile</h2>
+    <div class="tenant-cards">
+      <article class="tenant-card panel">
+        <div class="tenant-card-head">
+          <div>
+            <h3>{{ dashboard.score_name }}</h3>
+            <p>Bank proof</p>
+          </div>
+          <span class="pill">Step 1</span>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-arc"></div>
+          <p class="gauge-value">{{ '72 / 100' if dashboard.tink_connected else '-- / 100' }}</p>
+        </div>
+        <p class="tenant-card-copy">
+          {% if dashboard.tink_connected %}
+          Connected via {{ dashboard.bank_connector }}. We found {{ dashboard.tink_accounts_count }} account(s).
+          {% else %}
+          Not calculated yet. Connect your bank via {{ dashboard.bank_connector }} to generate your score.
+          {% endif %}
+        </p>
+        {% if dashboard.tink_message %}
+        <p class="bank-status {{ 'success' if dashboard.tink_connected else 'error' }}">{{ dashboard.tink_message }}</p>
+        {% endif %}
+        <span class="mini-pill">About 2 minutes</span>
+        {% if dashboard.tink_ready %}
+        <a class="btn tenant-card-cta" href="{{ url_for('tenant_connect_bank') }}">{{ 'Reconnect my bank' if dashboard.tink_connected else 'Connect my bank' }}</a>
+        {% else %}
+        <span class="btn tenant-card-cta disabled">Configure Tink credentials first</span>
+        {% endif %}
+      </article>
+
+      <article class="tenant-card panel">
+        <div class="tenant-card-head">
+          <div>
+            <h3>RentPassport Dossier</h3>
+            <p>Documents and guarantors</p>
+          </div>
+          <span class="pill">Step 2</span>
+        </div>
+        <div class="empty-state">Dossier empty</div>
+        <p class="tenant-card-copy">
+          Add supporting documents, guarantors, and your housing history. Saved and reusable for future moves.
+        </p>
+        <span class="mini-pill">5-10 minutes</span>
+        <a class="btn tenant-card-cta" href="#">Start my dossier</a>
+      </article>
+
+      <article class="tenant-card panel is-locked">
+        <div class="tenant-card-head">
+          <div>
+            <h3>RentPassport ID</h3>
+            <p>Official shareable profile</p>
+          </div>
+          <span class="pill">Step 3</span>
+        </div>
+        <div class="empty-state">Available after your {{ dashboard.score_name }}</div>
+        <p class="tenant-card-copy">
+          Once your score is calculated, activate your RentPassport ID to reassure landlords and agencies.
+        </p>
+        <span class="mini-pill success">100% free for tenants</span>
+        <span class="btn tenant-card-cta disabled">Locked for now</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="recent-listings">
+    <div class="recent-head">
+      <h2>Recent listings</h2>
+      <a href="#">View all</a>
+    </div>
+    <article class="listing-card panel">
+      <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=960&q=80" alt="House exterior">
+      <div class="listing-body">
+        <h3>{{ dashboard.listing.title }}</h3>
+        <p>{{ dashboard.listing.price }}</p>
+        <small>{{ dashboard.listing.meta }}</small>
+      </div>
+    </article>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="getting-started-wrap reveal">
+  <div class="getting-started-modal panel">
+    <header class="getting-started-head">
+      <h2>Getting started</h2>
+      <a class="close-link" href="{{ url_for('tenant_dashboard') }}" aria-label="Close overview">×</a>
+    </header>
+
+    <div class="getting-started-body">
+      <article class="step-item">
+        <span class="step-badge">1</span>
+        <div>
+          <h3>Complete your application</h3>
+          <p>Fill in your identity, professional situation, income details, and current housing information.</p>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <span class="step-badge">2</span>
+        <div>
+          <h3>Get your {{ overview.score_name }}</h3>
+          <p>Certify your rental reliability in 2 steps:</p>
+          <ul>
+            <li>Connect your bank via {{ overview.bank_connector }} (default connector).</li>
+            <li>Import statements filtered by rent amount to improve reliability insights.</li>
+          </ul>
+          <p class="note-box">
+            Optional bank connection: it is not mandatory, but strongly recommended to improve your
+            {{ overview.score_name }} and reassure landlords.
+          </p>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <span class="step-badge">3</span>
+        <div>
+          <h3>Publish on {{ overview.directory_name }}</h3>
+          <p>Make your profile visible to landlords and agencies.</p>
+        </div>
+      </article>
+
+      <article class="step-item no-border">
+        <span class="step-badge">4</span>
+        <div>
+          <h3>Start your search</h3>
+          <p>Search properties directly or wait for a landlord or agency to contact you.</p>
+        </div>
+      </article>
+    </div>
+
+    <footer class="getting-started-foot">
+      <a class="btn primary got-it-btn" href="{{ url_for('tenant_dashboard') }}">Got it!</a>
+    </footer>
+  </div>
+</section>
+{% endblock %}

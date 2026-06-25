@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero panel reveal">
+  <p class="eyebrow">{{ content.tagline }}</p>
+  <h1>{{ content.hero.title }}</h1>
+  <p class="hero-copy">{{ content.hero.description }}</p>
+  <div class="cta-row">
+    <a class="btn primary" href="{{ url_for('tenant_auth', mode='signup') }}">{{ content.hero.primary_cta }}</a>
+    <a class="btn" href="{{ url_for('landlord') }}">{{ content.hero.secondary_cta }}</a>
+  </div>
+</section>
+
+<section class="profiles reveal">
+  <h2>Choose your profile to get started</h2>
+  <div class="card-grid">
+    {% for card in content.profile_cards %}
+    <article class="card">
+      <h3>{{ card.title }}</h3>
+      <p>{{ card.description }}</p>
+      <a class="btn" href="{{ url_for(card.route) }}">{{ card.button }}</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="featured reveal">
+  <h2>As featured in</h2>
+  <div class="chips">
+    {% for logo in content.featured_logos %}
+    <span>{{ logo }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="features reveal">
+  <h2>Simple, on both sides</h2>
+  <div class="feature-grid">
+    {% for item in content.features %}
+    <article class="feature-card">
+      <p class="kicker">{{ item.title }}</p>
+      <h3>{{ item.subtitle }}</h3>
+      <p>{{ item.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="final-cta panel reveal">
+  <h2>Ready to rent with peace of mind?</h2>
+  <p>Tenant or landlord, create your space and move forward with confidence.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="{{ url_for('tenant_auth', mode='signup') }}">Start as a tenant</a>
+    <a class="btn" href="{{ url_for('landlord') }}">Start as a landlord</a>
+  </div>
+</section>
+{% endblock %}
