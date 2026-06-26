@@ -56,6 +56,12 @@ $env:GOOGLE_CLIENT_SECRET="your-google-client-secret"
 
 3. Start the app and use "Continue with Google" on the tenant auth page.
 
+### Public website behavior (important)
+
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are backend app credentials, not per-user credentials.
+- Configure them once on your server, then all users can sign in with their own Google accounts.
+- Do not ask public users to enter these values.
+
 ## Enable real Tink bank connection
 
 1. Create a Tink app and copy your client credentials.
@@ -70,6 +76,20 @@ TINK_MARKET=BE
 ```
 
 4. Open tenant dashboard and click "Connect my bank".
+
+### Public website behavior (important)
+
+- `TINK_CLIENT_ID` and `TINK_CLIENT_SECRET` belong to your application backend, not to individual users.
+- Set them once on the server and all users can connect their own bank accounts through your app.
+- Do not ask public users to enter these secrets.
+
+Optional local demo mode only:
+
+```env
+ENABLE_RUNTIME_TINK_SETUP=1
+```
+
+When this flag is enabled, the app can accept runtime Tink credentials in UI for testing. Leave it disabled in production.
 
 ## Deploy online later
 

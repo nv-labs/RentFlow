@@ -21,24 +21,22 @@
         </div>
         <div class="gauge-wrap">
           <div class="gauge-arc"></div>
-          <p class="gauge-value">{{ '72 / 100' if dashboard.tink_connected else '-- / 100' }}</p>
+          <p class="gauge-value">{{ (dashboard.score_snapshot.value|string ~ ' / 100') if dashboard.score_snapshot else '-- / 100' }}</p>
         </div>
         <p class="tenant-card-copy">
           {% if dashboard.tink_connected %}
           Connected via {{ dashboard.bank_connector }}. We found {{ dashboard.tink_accounts_count }} account(s).
+          {% elif dashboard.score_profile %}
+          Configuration complete. Connect your bank via {{ dashboard.bank_connector }} to calculate your score.
           {% else %}
-          Not calculated yet. Connect your bank via {{ dashboard.bank_connector }} to generate your score.
+          Start by adding your rent and landlord details, then connect your bank via {{ dashboard.bank_connector }}.
           {% endif %}
         </p>
         {% if dashboard.tink_message %}
         <p class="bank-status {{ 'success' if dashboard.tink_connected else 'error' }}">{{ dashboard.tink_message }}</p>
         {% endif %}
         <span class="mini-pill">About 2 minutes</span>
-        {% if dashboard.tink_ready %}
-        <a class="btn tenant-card-cta" href="{{ url_for('tenant_connect_bank') }}">{{ 'Reconnect my bank' if dashboard.tink_connected else 'Connect my bank' }}</a>
-        {% else %}
-        <span class="btn tenant-card-cta disabled">Configure Tink credentials first</span>
-        {% endif %}
+        <a class="btn tenant-card-cta" href="{{ url_for('tenant_configure_tink') }}">{{ 'Update info and reconnect' if dashboard.tink_connected else 'Configure and connect via Tink' }}</a>
       </article>
 
       <article class="tenant-card panel">
@@ -74,6 +72,34 @@
       </article>
     </div>
   </section>
+
+  {% if dashboard.score_snapshot %}
+  <section class="payment-history panel">
+    <div class="payment-history-head">
+      <div>
+        <h2>Payment history</h2>
+        <p>{{ dashboard.score_snapshot.summary }}</p>
+      </div>
+      <p class="score-badge">Score: {{ dashboard.score_snapshot.value }} / 100</p>
+    </div>
+
+    <div class="payment-history-list">
+      {% for payment in dashboard.score_snapshot.history %}
+      <article class="payment-row">
+        <div>
+          <h3>Due date: {{ payment.due_label }}</h3>
+          <p>Paid on {{ payment.paid_label }} {{ payment.offset_label }}</p>
+        </div>
+        <div class="payment-meta">
+          <strong>{{ payment.amount_label }}</strong>
+          <span class="mini-pill {{ payment.status_class }}">{{ payment.status }}</span>
+          <span class="points">+{{ payment.points }} pts</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   <section class="recent-listings">
     <div class="recent-head">

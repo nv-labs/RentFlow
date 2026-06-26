@@ -28,9 +28,16 @@
     <form method="post" class="auth-form">
       <input id="mode-input" type="hidden" name="mode" value="{{ 'login' if mode == 'login' else 'signup' }}">
 
+      {% if google_ready %}
       <a class="btn google-btn" href="{{ url_for('auth_google') }}">
         Continue with Google
       </a>
+      {% else %}
+      <span class="btn google-btn is-disabled" aria-disabled="true">Continue with Google</span>
+      <p class="tiny-note auth-unavailable">
+        Google sign-in will be available after server admin configures GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.
+      </p>
+      {% endif %}
 
       <p class="divider"><span>or continue with email</span></p>
 

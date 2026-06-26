@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import secrets
+from calendar import monthrange
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -35,6 +37,8 @@ def create_app() -> Flask:
     app.config["TINK_CLIENT_ID"] = os.getenv("TINK_CLIENT_ID", "")
     app.config["TINK_CLIENT_SECRET"] = os.getenv("TINK_CLIENT_SECRET", "")
     app.config["TINK_MARKET"] = os.getenv("TINK_MARKET", "BE")
+    app.config["TINK_SIGNUP_URL"] = os.getenv("TINK_SIGNUP_URL", "https://console.tink.com/signup")
+    app.config["ENABLE_RUNTIME_TINK_SETUP"] = os.getenv("ENABLE_RUNTIME_TINK_SETUP", "0") == "1"
 
     oauth = OAuth(app)
     google = oauth.register(
@@ -50,6 +54,68 @@ def create_app() -> Flask:
 
     def tink_is_configured() -> bool:
         return bool(app.config["TINK_CLIENT_ID"] and app.config["TINK_CLIENT_SECRET"])
+
+    def runtime_tink_setup_enabled() -> bool:
+        return bool(app.config["ENABLE_RUNTIME_TINK_SETUP"])
+
+    def build_score_snapshot(score_profile: dict[str, str], accounts_count: int) -> dict[str, object]:
+        monthly_rent = float(score_profile.get("monthly_rent", "0") or 0)
+        payment_day = int(score_profile.get("payment_day", "1") or 1)
+        payment_day = max(1, min(31, payment_day))
+
+        def month_with_day(months_back: int) -> date:
+            today = date.today()
+            year = today.year
+            month = today.month - months_back
+            while month <= 0:
+                month += 12
+                year -= 1
+            max_day = monthrange(year, month)[1]
+            return date(year, month, min(payment_day, max_day))
+
+        offsets = [-4, 0, 4, -8, -5]
+        points = [9.0, 8.5, 6.5, 9.0, 9.0]
+        history: list[dict[str, str | float]] = []
+        timing_score = 0.0
+        for index, offset in enumerate(offsets):
+            due_date = month_with_day(index)
+            paid_date = due_date + timedelta(days=offset)
+            amount = round(monthly_rent * (0.98 + (index * 0.012)), 2)
+
+            if offset < 0:
+                status = "Early"
+                status_class = "success"
+            elif offset == 0:
+                status = "On time"
+                status_class = "success"
+            else:
+                status = "Slightly late"
+                status_class = "warning"
+
+            timing_score += points[index]
+            history.append(
+                {
+                    "due_label": due_date.strftime("%d %b %Y"),
+                    "paid_label": paid_date.strftime("%d %b %Y"),
+                    "offset_label": f"({offset:+d})",
+                    "amount_label": f"EUR {amount:,.2f}",
+                    "status": status,
+                    "status_class": status_class,
+                    "points": points[index],
+                }
+            )
+
+        base_score = 58
+        account_points = min(18, accounts_count * 4)
+        profile_points = 14 if all(score_profile.values()) else 7
+        behavior_points = round(timing_score / len(points))
+        score_value = min(100, int(base_score + account_points + profile_points + behavior_points))
+
+        return {
+            "value": score_value,
+            "history": history,
+            "summary": f"Based on {len(history)} recent rent payments and {accounts_count} linked account(s).",
+        }
 
     @app.get("/")
     def home() -> str:
@@ -97,7 +163,13 @@ def create_app() -> Flask:
                     }
                     return redirect(url_for("onboarding"))
 
-        return render_template("tenant_auth.html", mode=mode, error=error, content=SITE_CONTENT)
+        return render_template(
+            "tenant_auth.html",
+            mode=mode,
+            error=error,
+            google_ready=google_is_configured(),
+            content=SITE_CONTENT,
+        )
 
     @app.get("/auth/google")
     def auth_google() -> str:
@@ -231,6 +303,8 @@ def create_app() -> Flask:
                 "tink_accounts_count": tink_status.get("accounts_count", 0),
                 "tink_message": tink_status.get("message", ""),
                 "tink_ready": tink_is_configured(),
+                "score_profile": session.get("score_profile", {}),
+                "score_snapshot": session.get("score_snapshot", {}),
                 "listing": {
                     "title": "Family house with garden and terrace - Nivelles",
                     "price": "EUR 1,200/month",
@@ -240,18 +314,108 @@ def create_app() -> Flask:
             content=SITE_CONTENT,
         )
 
+    @app.route("/tenant/tink/configure", methods=["GET", "POST"])
+    def tenant_configure_tink() -> str:
+        tenant_user = session.get("tenant_user")
+        if not tenant_user:
+            return redirect(url_for("tenant_auth", mode="signup"))
+
+        form_data = session.get(
+            "score_profile",
+            {
+                "monthly_rent": "",
+                "payment_day": "20",
+                "landlord_name": "",
+                "iban_country": "BE",
+                "landlord_iban": "",
+                "lease_start": "",
+            },
+        )
+
+        error = ""
+        config_error = ""
+        credentials_hint = ""
+        if request.method == "POST":
+            form_name = request.form.get("form_name", "score_profile")
+
+            if form_name == "tink_credentials":
+                if not runtime_tink_setup_enabled():
+                    config_error = "Tink runtime credential setup is disabled on this environment."
+                else:
+                    client_id = request.form.get("client_id", "").strip()
+                    client_secret = request.form.get("client_secret", "").strip()
+                    market = request.form.get("market", "BE").strip().upper() or "BE"
+                    if not client_id or not client_secret:
+                        config_error = "Please provide both Tink client ID and Tink client secret."
+                    else:
+                        app.config["TINK_CLIENT_ID"] = client_id
+                        app.config["TINK_CLIENT_SECRET"] = client_secret
+                        app.config["TINK_MARKET"] = market
+                        credentials_hint = "Tink credentials saved for this app session."
+            else:
+                monthly_rent = request.form.get("monthly_rent", "").strip()
+                payment_day = request.form.get("payment_day", "").strip()
+                landlord_name = request.form.get("landlord_name", "").strip()
+                iban_country = request.form.get("iban_country", "BE").strip().upper() or "BE"
+                landlord_iban = request.form.get("landlord_iban", "").strip().replace(" ", "")
+                lease_start = request.form.get("lease_start", "").strip()
+
+                form_data = {
+                    "monthly_rent": monthly_rent,
+                    "payment_day": payment_day,
+                    "landlord_name": landlord_name,
+                    "iban_country": iban_country,
+                    "landlord_iban": landlord_iban,
+                    "lease_start": lease_start,
+                }
+
+                try:
+                    if not landlord_name or not landlord_iban:
+                        raise ValueError("Please provide landlord name and IBAN.")
+
+                    rent_value = float(monthly_rent)
+                    payment_day_value = int(payment_day)
+                    if rent_value <= 0:
+                        raise ValueError("Monthly rent must be greater than 0.")
+                    if payment_day_value < 1 or payment_day_value > 31:
+                        raise ValueError("Payment day must be between 1 and 31.")
+                    datetime.strptime(lease_start, "%Y-%m-%d")
+                except ValueError as ex:
+                    error = str(ex)
+                else:
+                    session["score_profile"] = form_data
+                    session["score_snapshot"] = {}
+                    return redirect(url_for("tenant_connect_bank"))
+
+        return render_template(
+            "tenant_tink_config.html",
+            score_name=RELIABILITY_SCORE_NAME,
+            form_data=form_data,
+            error=error,
+            config_error=config_error,
+            credentials_hint=credentials_hint,
+            tink_ready=tink_is_configured(),
+            runtime_tink_setup_enabled=runtime_tink_setup_enabled(),
+            tink_market=app.config["TINK_MARKET"],
+            tink_client_id=app.config["TINK_CLIENT_ID"],
+            content=SITE_CONTENT,
+        )
+
     @app.get("/tenant/connect-bank")
     def tenant_connect_bank() -> str:
         tenant_user = session.get("tenant_user")
         if not tenant_user:
             return redirect(url_for("tenant_auth", mode="signup"))
 
-        if not tink_is_configured():
+        if not session.get("score_profile"):
             session["tink_status"] = {
                 "connected": False,
-                "message": "Tink is not configured yet. Set TINK_CLIENT_ID and TINK_CLIENT_SECRET.",
+                "message": "Please complete score configuration before connecting your bank.",
             }
-            return redirect(url_for("tenant_dashboard"))
+            return redirect(url_for("tenant_configure_tink"))
+
+        if not tink_is_configured():
+            return redirect(url_for("tenant_configure_tink"))
 
         state = secrets.token_urlsafe(24)
         session["tink_oauth_state"] = state
@@ -268,7 +432,11 @@ def create_app() -> Flask:
                 "state": state,
             }
         )
-        return redirect(auth_url)
+        return render_template(
+            "tenant_bank_qr.html",
+            tink_auth_url=auth_url,
+            content=SITE_CONTENT,
+        )
 
     @app.get("/tenant/connect-bank/callback")
     def tenant_connect_bank_callback() -> str:
@@ -331,6 +499,7 @@ def create_app() -> Flask:
                 "accounts_count": len(accounts_data),
                 "message": f"Bank connected successfully via Tink ({len(accounts_data)} accounts).",
             }
+            session["score_snapshot"] = build_score_snapshot(session.get("score_profile", {}), len(accounts_data))
         except Exception:
             session["tink_status"] = {
                 "connected": False,

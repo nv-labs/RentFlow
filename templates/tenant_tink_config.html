@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="score-config-shell reveal">
+  <article class="score-config-card panel">
+    <header class="score-config-head">
+      <h1>Configure your {{ score_name }}</h1>
+      <p>Follow the steps to get your rental reliability score.</p>
+    </header>
+
+    <ol class="score-steps" aria-label="Configuration steps">
+      <li class="active">Configuration</li>
+      <li>Bank connection</li>
+      <li>Import files</li>
+      <li>Result</li>
+    </ol>
+
+    {% if not tink_ready %}
+    <section class="tink-credentials-box">
+      <h2>Tink app credentials required</h2>
+      <p>
+        To open the QR bank flow, this app needs server-side Tink credentials.
+      </p>
+      {% if config_error %}
+      <p class="form-error">{{ config_error }}</p>
+      {% endif %}
+      {% if credentials_hint %}
+      <p class="bank-status success">{{ credentials_hint }}</p>
+      {% endif %}
+
+      {% if runtime_tink_setup_enabled %}
+      <form method="post" class="score-config-form compact">
+        <input type="hidden" name="form_name" value="tink_credentials">
+
+        <label class="form-field">
+          <span>Tink Client ID *</span>
+          <input type="text" name="client_id" value="{{ tink_client_id }}" required>
+        </label>
+
+        <label class="form-field">
+          <span>Tink Client Secret *</span>
+          <input type="password" name="client_secret" required>
+        </label>
+
+        <label class="form-field">
+          <span>Tink Market</span>
+          <input type="text" name="market" value="{{ tink_market }}" maxlength="2">
+        </label>
+
+        <button class="btn" type="submit">Save Tink credentials</button>
+      </form>
+      {% else %}
+      <p>
+        Bank connection is temporarily unavailable. Administrator must set TINK_CLIENT_ID,
+        TINK_CLIENT_SECRET, and TINK_MARKET in the server environment.
+      </p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if error %}
+    <p class="form-error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="score-config-form">
+      <input type="hidden" name="form_name" value="score_profile">
+      <label class="form-field">
+        <span>Monthly rent amount *</span>
+        <div class="inline-field">
+          <input type="number" min="1" step="0.01" name="monthly_rent" value="{{ form_data.monthly_rent }}" required>
+          <small>EUR</small>
+        </div>
+      </label>
+
+      <label class="form-field">
+        <span>Payment day (1-31) *</span>
+        <input type="number" min="1" max="31" name="payment_day" value="{{ form_data.payment_day }}" required>
+      </label>
+
+      <label class="form-field">
+        <span>Landlord name *</span>
+        <input type="text" name="landlord_name" value="{{ form_data.landlord_name }}" required>
+      </label>
+
+      <label class="form-field">
+        <span>Landlord IBAN *</span>
+        <div class="iban-field">
+          <select name="iban_country" aria-label="IBAN country">
+            <option value="BE" {% if form_data.iban_country == 'BE' %}selected{% endif %}>BE</option>
+            <option value="FR" {% if form_data.iban_country == 'FR' %}selected{% endif %}>FR</option>
+            <option value="NL" {% if form_data.iban_country == 'NL' %}selected{% endif %}>NL</option>
+            <option value="DE" {% if form_data.iban_country == 'DE' %}selected{% endif %}>DE</option>
+          </select>
+          <input type="text" name="landlord_iban" value="{{ form_data.landlord_iban }}" placeholder="5895 0230 9035 79" required>
+        </div>
+      </label>
+
+      <label class="form-field">
+        <span>Lease start date *</span>
+        <input type="date" name="lease_start" value="{{ form_data.lease_start }}" required>
+      </label>
+
+      <footer class="score-config-foot">
+        <a class="btn" href="{{ url_for('tenant_dashboard') }}">Back</a>
+        <button class="btn primary" type="submit">Continue to bank connection</button>
+      </footer>
+    </form>
+  </article>
+</section>
+{% endblock %}

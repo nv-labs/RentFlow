@@ -279,6 +279,17 @@ h2 {
   background: #fff;
 }
 
+.google-btn.is-disabled {
+  background: #f4f4f3;
+  color: #72878f;
+  border-color: #d8ddda;
+  pointer-events: none;
+}
+
+.auth-unavailable {
+  margin-top: -0.2rem;
+}
+
 .form-field {
   display: grid;
   gap: 0.35rem;
@@ -747,8 +758,199 @@ h2 {
   color: #597078;
 }
 
+.score-config-shell {
+  width: min(760px, 95vw);
+  margin: 0 auto;
+}
+
+.score-config-card {
+  padding: 1.2rem;
+}
+
+.score-config-head h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.9vw, 2rem);
+}
+
+.score-config-head p {
+  margin: 0.3rem 0 0;
+  color: #51676f;
+}
+
+.score-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+  padding: 0;
+  margin: 1.1rem 0;
+}
+
+.score-steps li {
+  text-align: center;
+  border: 1px solid #d8e1dd;
+  border-radius: 999px;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.84rem;
+  color: #56716a;
+}
+
+.score-steps li.active {
+  background: #eaf6f2;
+  border-color: #9ecdc0;
+  color: #2f6f5d;
+  font-weight: 700;
+}
+
+.score-config-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.score-config-form.compact {
+  gap: 0.55rem;
+}
+
+.tink-credentials-box {
+  border: 1px solid #d8dfd7;
+  background: #f8faf8;
+  border-radius: 16px;
+  padding: 0.8rem;
+  margin-bottom: 0.85rem;
+}
+
+.tink-credentials-box h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.tink-credentials-box p {
+  margin: 0.35rem 0 0.5rem;
+  color: #4f666f;
+}
+
+.inline-field,
+.iban-field {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.inline-field small {
+  color: #4d676e;
+  font-weight: 700;
+}
+
+.iban-field {
+  grid-template-columns: 74px 1fr;
+}
+
+.iban-field select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0.72rem 0.6rem;
+  font: inherit;
+}
+
+.score-config-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding-top: 0.7rem;
+}
+
+.payment-history {
+  padding: 1rem;
+  border-radius: 22px;
+}
+
+.payment-history-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.9rem;
+  align-items: start;
+  margin-bottom: 0.7rem;
+}
+
+.payment-history-head h2 {
+  margin: 0;
+}
+
+.payment-history-head p {
+  margin: 0.2rem 0 0;
+  color: #566c73;
+}
+
+.score-badge {
+  margin: 0;
+  border: 1px solid #b7ddd0;
+  background: #eaf8f2;
+  color: #2d6f5f;
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-weight: 700;
+}
+
+.payment-history-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.payment-row {
+  border: 1px solid #dbe3de;
+  border-radius: 16px;
+  padding: 0.7rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.payment-row h3,
+.payment-row p {
+  margin: 0;
+}
+
+.payment-row h3 {
+  font-size: 1rem;
+}
+
+.payment-row p {
+  color: #4f666f;
+  font-size: 0.9rem;
+}
+
+.payment-meta {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+}
+
+.mini-pill.warning {
+  color: #8b6a24;
+  background: #fcf4df;
+  border-color: #edd19b;
+}
+
+.points {
+  color: #329368;
+  font-weight: 700;
+}
+
 @media (max-width: 1020px) {
   .tenant-cards {
     grid-template-columns: 1fr;
+  }
+
+  .payment-history-head,
+  .payment-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .payment-meta {
+    justify-items: start;
   }
 }

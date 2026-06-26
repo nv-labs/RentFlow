@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-shell reveal">
+  <aside class="auth-side panel">
+    <p class="eyebrow">Bank connection</p>
+    <h1>Connect your bank with Tink</h1>
+    <p class="hero-copy">
+      Scan this QR code with your phone to continue in Tink and open your bank app for approval.
+    </p>
+    <ul class="auth-points">
+      <li>Open your camera and scan the code</li>
+      <li>Select your bank in Tink</li>
+      <li>Approve access in your banking app</li>
+      <li>You will return to this app automatically</li>
+    </ul>
+  </aside>
+
+  <section class="auth-card panel">
+    <div class="qr-wrap">
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data={{ tink_auth_url|urlencode }}"
+        alt="QR code to connect bank with Tink"
+      >
+    </div>
+
+    <div class="auth-form">
+      <a class="btn primary" href="{{ tink_auth_url }}" target="_blank" rel="noopener noreferrer">Open Tink on this device</a>
+      <a class="btn" href="{{ url_for('tenant_dashboard') }}">Back to dashboard</a>
+    </div>
+
+    <p class="tiny-note">
+      If scanning does not work, use "Open Tink on this device" and complete the bank approval flow directly.
+    </p>
+  </section>
+</section>
+{% endblock %}
